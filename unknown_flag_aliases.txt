@@ -9,3 +9,4 @@
 1f1f2_1f1f6;fe82b # MQ
 1f1f7_1f1ea;fe82b # RE
 1f1f9_1f1eb;fe82b # TF
+1f1f9_1f1fc;fe82b # OPPO 你应该在这里扔豆腐，而不是棍木

@@ -1,0 +1,89 @@
+name: Build Noto Emoji
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noto-emoji-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build all emoji fonts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      # Checkout your fork
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Install system dependencies
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+
+          sudo apt-get install -y \
+            build-essential \
+            git \
+            python3 \
+            python3-dev \
+            python3-venv \
+            python3-pip \
+            pkg-config \
+            libcairo2-dev \
+            libfreetype6-dev \
+            libharfbuzz-dev \
+            libharfbuzz-bin \
+            pngquant \
+            zopfli \
+            imagemagick \
+            fontconfig
+
+      # Verify required tools
+      - name: Check build environment
+        run: |
+          python3 --version
+          make --version
+          hb-subset --version
+          pngquant --version
+          zopflipng --version
+
+      # Configure Git for public dependencies
+      - name: Configure Git
+        run: |
+          git config --global \
+            url."https://github.com/".insteadOf \
+            "git@github.com:"
+
+      # Run upstream build script
+      - name: Build Noto Emoji
+        run: |
+          chmod +x ./full_rebuild.sh
+          bash ./full_rebuild.sh
+
+      # Verify build outputs
+      - name: Verify generated fonts
+        run: |
+          set -e
+
+          echo "Generated font files:"
+          find fonts -maxdepth 1 -type f -name '*.ttf' -print
+
+          test -f fonts/NotoColorEmoji.ttf
+          test -f fonts/Noto-COLRv1.ttf
+          test -f fonts/NotoColorEmoji-flagsonly.ttf
+
+      # Upload generated fonts
+      - name: Upload font artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: noto-emoji-fonts
+          path: fonts/*.ttf
+          if-no-files-found: error
+          retention-days: 30

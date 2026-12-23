@@ -23,6 +23,32 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Check source assets
+        shell: bash
+        run: |
+          echo "Repository root:"
+          pwd
+
+          echo "Root files:"
+          ls -lah
+
+          echo "PNG directory:"
+          if [ -d png ]; then
+            find png -maxdepth 2 -type f | head -30
+          else
+            echo "ERROR: png directory missing"
+          fi
+
+          echo "SVG directory:"
+          if [ -d svg ]; then
+            find svg -maxdepth 2 -type f | head -30
+          else
+            echo "ERROR: svg directory missing"
+          fi
+
+          echo "Git tracked asset files:"
+          git ls-files png svg | head -50
+          
       # Install system dependencies
       - name: Install system dependencies
         run: |
